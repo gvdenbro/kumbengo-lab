@@ -52,15 +52,16 @@ Navigate to `/transcribe` to capture arrangements from audio recordings:
 
 ## MIDI to kora
 
-Generate a piece YAML from any MIDI file:
+Generate a piece YAML from any MIDI file (use the file's own tempo — see the
+`--tempo` note below):
 
 ```bash
-uv run tools/midi2kora.py input.mid --transpose auto --tempo 100 --title "My Piece" --drop-unplayable -o src/content/pieces/my-piece.yaml
+uv run tools/midi2kora.py input.mid --transpose auto --tempo 85 --title "My Piece" --drop-unplayable -o src/content/pieces/my-piece.yaml
 ```
 
 Options:
 - `--transpose` — semitones to shift, or `auto` to automatically pick the key that drops the fewest notes. Default `0`. In `auto` mode it searches −12…+12 semitones, keeps the fewest-dropped key (ties favor the smallest shift), and prints e.g. `Auto-transpose: +2 (drops 22 note(s))`.
-- `--tempo` — BPM for duration calculation (default 120)
+- `--tempo` — BPM for duration calculation (default 120). **Pass the MIDI file's own tempo.** The converter does not read the tempo meta from the file, so the wrong value silently rescales every duration (`mad-world.midi` carries an 85 BPM meta → its piece YAML was generated with `--tempo 85`; the README's old `--tempo 100` example would have made it ~18% faster). Read the file's tempo with `mido` (`mido.tempo2bpm` on its `set_tempo` message) or any music app.
 - `--title` — piece title in the YAML
 - `--fold` — fold out-of-range notes into nearest octave instead of dropping them
 - `--drop-unplayable` — drop notes with no Silaba string (off-scale or low-register gap notes) instead of erroring

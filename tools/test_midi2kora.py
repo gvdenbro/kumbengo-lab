@@ -370,3 +370,18 @@ def test_chunk_invariants_across_range():
         assert s == prev_end + 1 and 0 <= s <= e < len(steps)
         prev_end = e
     assert prev_end == len(steps) - 1
+
+
+def test_silaba_tuning_matches_tunings_yaml():
+    """Single source of truth: tools/midi2kora.py and the frontend must agree."""
+    tunings_path = Path(__file__).resolve().parent.parent / "src" / "data" / "tunings.yaml"
+    data = __import__("yaml").safe_load(tunings_path.read_text())
+    expected = {info["midi"]: sid for sid, info in data["silaba"]["strings"].items()}
+    assert len(expected) == 21
+    assert m.SILABA_MIDI_TO_STRING == expected
+
+
+def test_silaba_string_tuning_yaml_is_f_major():
+    """Guard against silent tuning drift: this is the kora's intended scale."""
+    pcs = sorted(set(n % 12 for n in m.SILABA_MIDI_TO_STRING))
+    assert pcs == [0, 2, 4, 5, 7, 9, 10]  # C D E F G A Bb = F major
